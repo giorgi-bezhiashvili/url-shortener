@@ -1,5 +1,8 @@
 import { Injectable } from '@nestjs/common';
-import crypto from 'crypto';
+import { InjectModel } from '@nestjs/mongoose'; // 1. Added missing import
+import * as crypto from 'crypto'; // 2. Updated for strict TS config
+import { Model } from 'mongoose';
+import { Url, UrlDocument } from './schemas/urls.schemas';
 
 export interface UrlEntry {
   url: string;
@@ -8,23 +11,22 @@ export interface UrlEntry {
 
 @Injectable()
 export class UrlsService {
-  private readonly db: UrlEntry[] = [];
-
-  constructor() {}
-
-  returnShortened(shortenedCode: string) {
-    const result = this.db.find((item) => item.randomSeq === shortenedCode);
-    return result ? result.url : undefined;
+  constructor(
+    @InjectModel(Url.name) private readonly urlModel: Model<UrlDocument>,
+  ) {}
+  async returnShortened(shortenedCode: string): Promise<string | null> {
+    const result = await this.urlModel
+      .findOne({ randomSeq: shortenedCode })
+      .exec();
+    return result ? result.url : null;
   }
-
-  create(url: string) {
+  async create(url: string): Promise<UrlDocument> {
     const randomSeq = crypto.randomBytes(2).toString('hex');
-    const FullToShortened: UrlEntry = {
+
+    const newUrl = new this.urlModel({
       url,
       randomSeq,
-    };
-    this.db.push(FullToShortened);
-    console.log(this.db);
-    return FullToShortened;
+    });
+    return await newUrl.save();
   }
 }

@@ -1,5 +1,7 @@
 import { Test, TestingModule } from '@nestjs/testing';
 import { UrlsService } from './urls.service';
+import env from 'dotenv';
+env.config();
 
 describe('UrlsService', () => {
   let service: UrlsService;
