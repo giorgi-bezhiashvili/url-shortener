@@ -10,6 +10,9 @@ export class Url {
 
   @Prop({ unique: true })
   randomSeq!: string;
+
+  @Prop({ default: 0 })
+  clickCount!: number;
 }
 
 export const UrlSchema = SchemaFactory.createForClass(Url);
